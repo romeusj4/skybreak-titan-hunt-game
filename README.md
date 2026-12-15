@@ -19,6 +19,6 @@ Then open `http://127.0.0.1:8000`. Press **Ctrl+C** in the PowerShell window to 
 - **Left click** — Scout sword strike / Titan smash; **right click** — Scout grapple / Titan ground rush
 - **F** — character signature move; **Ctrl** or **X** — dodge
 - On a phone or tablet, use the left side to move and the on-screen action buttons; drag the right side to aim.
-- In character selection, switch between Scout Amazing Trio and Titan Terrible Trio, drag the preview to rotate it, and edit original character names in their cards. Name edits are saved in the current browser; the six selected faces remain fixed.
+- In character selection, switch between Scout Amazing Trio and Titan Terrible Trio, drag the preview to rotate it, and choose from the fixed names: Mikasa, Levi, Eren, Chopped Beast, Chopped Cart, and Chopped Colossal. The six selected faces remain fixed.
 
 Only the six selected, cropped face images in `faces/` are included with the game. Original group photos in `App.images/` are excluded from public hosting. The shared link is unlisted, not access-controlled: anyone with it can play or forward it. Search indexing is discouraged, but this is not a security boundary. The game synthesizes its ambient music and action cues locally in the browser.

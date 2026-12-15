@@ -98,8 +98,7 @@ button { color: inherit; cursor: pointer; }
 .roster-card { min-width: 0; padding: 12px 12px 10px; border: 1px solid rgba(232, 222, 199, .16); background: rgba(18, 25, 27, .85); backdrop-filter: blur(10px); transition: border-color .2s, background .2s; cursor: pointer; }
 .roster-card.is-selected { border-color: var(--amber); background: rgba(29, 34, 32, .94); }
 .card-topline { display: flex; justify-content: space-between; color: #8f958b; font: 7px "DM Mono", monospace; letter-spacing: .1em; }
-.character-name-input { display: block; width: 100%; min-height: 23px; margin: 10px 0 0; padding: 0 0 2px; border: 0; border-bottom: 1px solid transparent; outline: 0; background: transparent; color: #e8e4da; font: 700 21px/.95 "Barlow Condensed", sans-serif; }
-.character-name-input:focus { border-bottom-color: var(--amber); }
+.card-name { display: block; width: 100%; min-height: 23px; margin: 10px 0 0; padding: 0 0 2px; color: #e8e4da; font: 700 21px/.95 "Barlow Condensed", sans-serif; }
 .card-call { margin: 4px 0 5px; color: var(--amber); font: 7px "DM Mono", monospace; letter-spacing: .1em; }
 .card-role { margin-bottom: 10px; color: #b6b6ad; font-size: 9px; }
 .face-preview { display: flex; justify-content: center; padding-top: 8px; border-top: 1px solid rgba(232, 222, 199, .13); }
@@ -351,7 +350,7 @@ kbd { display: inline-block; min-width: 25px; margin-right: 6px; padding: 4px 5p
   box-shadow: 0 0 0 1px rgba(255, 194, 82, .38), 0 10px 28px rgba(17, 12, 10, .32);
 }
 .version-one-skin .card-topline { color: #f0dfc9; font-size: 12px; }
-.version-one-skin .character-name-input { margin-top: 11px; color: #fff4e3; font-size: 24px; }
+.version-one-skin .card-name { margin-top: 11px; color: #fff4e3; font-size: 24px; }
 .version-one-skin .card-call { color: var(--amber); font-size: 8px; }
 .version-one-skin .card-role { color: #d2c4b1; font-size: 10px; }
 .version-one-skin .face-preview { border-top-color: rgba(245, 220, 184, .2); }
@@ -420,7 +419,7 @@ kbd { display: inline-block; min-width: 25px; margin-right: 6px; padding: 4px 5p
     padding-bottom: 4px;
   }
   .version-one-skin .roster-card { height: 100%; padding: 8px; }
-  .version-one-skin .character-name-input { margin-top: 8px; font-size: 18px; }
+  .version-one-skin .card-name { margin-top: 8px; font-size: 18px; }
   .version-one-skin .card-topline { font-size: 8px; }
   .version-one-skin .card-call { font-size: 6px; }
   .version-one-skin .card-role { min-height: 22px; margin-bottom: 6px; font-size: 8px; }

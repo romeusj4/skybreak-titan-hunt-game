@@ -16,35 +16,19 @@ const FIXED_FACES = {
 };
 
 const SCOUTS = [
-  { id: "aria", name: "Aria Vale", call: "THE SKYRUNNER", role: "Aerial blade scout", ability: "Gale Break", color: "#e5ad67", dark: "#533d33", stats: [4, 3, 5], bio: "A fearless rooftop courier who turned a hand-built tether rig into the fastest rescue route in the district.", team: "scouts" },
-  { id: "kade", name: "Kade Rowan", call: "THE IRONWARD", role: "Heavy vanguard", ability: "Aegis Crash", color: "#93bdac", dark: "#354b4a", stats: [5, 5, 2], bio: "A patient defender carrying a custom counterweight rig and a reputation for never leaving a squadmate behind.", team: "scouts" },
-  { id: "mira", name: "Mira Sol", call: "THE LANTERN", role: "Field medic", ability: "Pulse Bloom", color: "#dd9e9c", dark: "#543b44", stats: [2, 4, 5], bio: "A quick-thinking medic whose signal flares and precise strikes keep the whole squad moving.", team: "scouts" },
+  { id: "aria", name: "Mikasa", call: "THE SKYRUNNER", role: "Aerial blade scout", ability: "Gale Break", color: "#e5ad67", dark: "#533d33", stats: [4, 3, 5], bio: "A fearless rooftop courier who turned a hand-built tether rig into the fastest rescue route in the district.", team: "scouts" },
+  { id: "kade", name: "Levi", call: "THE IRONWARD", role: "Heavy vanguard", ability: "Aegis Crash", color: "#93bdac", dark: "#354b4a", stats: [5, 5, 2], bio: "A patient defender carrying a custom counterweight rig and a reputation for never leaving a squadmate behind.", team: "scouts" },
+  { id: "mira", name: "Eren", call: "THE LANTERN", role: "Field medic", ability: "Pulse Bloom", color: "#dd9e9c", dark: "#543b44", stats: [2, 4, 5], bio: "A quick-thinking medic whose signal flares and precise strikes keep the whole squad moving.", team: "scouts" },
 ];
 
 const TITANS = [
-  { id: "sunbrand", name: "Ridgeback Brute", call: "THE WILDBACK", role: "Feral frontier titan", ability: "Rift Howl", color: "#b6a48e", dark: "#514842", stats: [3, 4, 3], bio: "A broad-backed frontier creature with a sweeping mane of dark stone ridges and a rattling ground pulse.", team: "titans", form: "beast" },
-  { id: "dustmaw", name: "Dune Crawler", call: "THE DUNE CRAWLER", role: "Four-limbed siege beast", ability: "Rift Charge", color: "#c5ad82", dark: "#665440", stats: [4, 4, 2], bio: "A low-slung stoneback that barrels through barricades and pins down fast-moving squads.", team: "titans", form: "crawler" },
-  { id: "thornback", name: "Colossal Cinder", call: "THE COLOSSAL EMBER", role: "Steam-shrouded colossus", ability: "Cinderfall", color: "#dc8968", dark: "#552d2c", stats: [2, 5, 2], bio: "A towering heat-shrouded giant whose ember seams glow beneath dark, layered plates.", team: "titans", form: "colossus" },
+  { id: "sunbrand", name: "Chopped Beast", call: "THE WILDBACK", role: "Feral frontier titan", ability: "Rift Howl", color: "#b6a48e", dark: "#514842", stats: [3, 4, 3], bio: "A broad-backed frontier creature with a sweeping mane of dark stone ridges and a rattling ground pulse.", team: "titans", form: "beast" },
+  { id: "dustmaw", name: "Chopped Cart", call: "THE DUNE CRAWLER", role: "Four-limbed siege beast", ability: "Rift Charge", color: "#c5ad82", dark: "#665440", stats: [4, 4, 2], bio: "A low-slung stoneback that barrels through barricades and pins down fast-moving squads.", team: "titans", form: "crawler" },
+  { id: "thornback", name: "Chopped Colossal", call: "THE COLOSSAL EMBER", role: "Steam-shrouded colossus", ability: "Cinderfall", color: "#dc8968", dark: "#552d2c", stats: [2, 5, 2], bio: "A towering heat-shrouded giant whose ember seams glow beneath dark, layered plates.", team: "titans", form: "colossus" },
 ];
 
 const ROSTER = [...SCOUTS, ...TITANS];
 const TEAM_NAMES = { scouts: "Scout Amazing Trio", titans: "Titan Terrible Trio" };
-const CHARACTER_NAMES_KEY = "skybreak-original-names-v2";
-
-function readCharacterNames() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(CHARACTER_NAMES_KEY) || "{}");
-    if (!saved || typeof saved !== "object" || Array.isArray(saved)) return {};
-    return ROSTER.reduce((names, character) => {
-      const name = saved[character.id];
-      if (typeof name === "string" && name.trim()) names[character.id] = name.trim().slice(0, 32);
-      return names;
-    }, {});
-  } catch (error) {
-    console.warn("Could not read saved character names.", error);
-    return {};
-  }
-}
 
 const BLOCKS = (() => {
   const blocks = [];
@@ -858,17 +842,10 @@ function useAmbientMusic(enabled, volume) {
   }, [enabled, volume]);
 }
 
-function CharacterCard({ character, defaultName, face, number, selected, onSelect, onNameChange, onNameCommit }) {
+function CharacterCard({ character, face, number, selected, onSelect }) {
   return html`<article class=${`roster-card ${selected ? "is-selected" : ""}`} onClick=${onSelect}>
     <div class="card-topline"><span>${TEAM_NAMES[character.team].toUpperCase()}</span><span>${String(number).padStart(2, "0")}</span></div>
-    <input
-      class="character-name-input"
-      type="text"
-      value=${character.name}
-      maxLength=${32}
-      aria-label=${`Edit ${defaultName}'s character name`}
-      onChange=${(event) => onNameChange(event.currentTarget.value)}
-      onBlur=${(event) => onNameCommit(event.currentTarget.value)} />
+    <div class="card-name">${character.name}</div>
     <p class="card-call">${character.call}</p>
     <div class="card-role">${character.role}</div>
     <div class="face-preview"><img class="face-current-thumb" src=${`./${face}`} alt="" /></div>
@@ -924,7 +901,6 @@ function App() {
   const [screen, setScreen] = useState("title");
   const [team, setTeam] = useState("scouts");
   const [selected, setSelected] = useState(0);
-  const [characterNames, setCharacterNames] = useState(readCharacterNames);
   const [rotation, setRotation] = useState(0);
   const [dragging, setDragging] = useState(false);
   const dragStart = useRef(null);
@@ -934,22 +910,12 @@ function App() {
   const [settings, setSettings] = useState(false);
   const [volume, setVolume] = useState(50);
   const baseRoster = team === "scouts" ? SCOUTS : TITANS;
-  const roster = baseRoster.map((character) => ({
-    ...character,
-    name: characterNames[character.id] ?? character.name,
-  }));
+  const roster = baseRoster;
   const selectedBaseCharacter = roster[selected] || roster[0];
   const selectedCharacter = selectedBaseCharacter;
   const selectedFace = FIXED_FACES[selectedBaseCharacter.id];
   useAmbientMusic(music, volume);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(CHARACTER_NAMES_KEY, JSON.stringify(characterNames));
-    } catch (error) {
-      console.warn("Could not save character names on this device.", error);
-    }
-  }, [characterNames]);
   useEffect(() => {
     if (screen !== "select" || dragging) return undefined;
     const frame = window.setInterval(() => setRotation((value) => value + 0.002), 32);
@@ -978,14 +944,6 @@ function App() {
     setHud({ health: maxHealth, maxHealth, healthPercent: 100, stamina: 100, kills: 0, ability: 0, pulse: 0 });
     setScreen("game");
   };
-  const updateCharacterName = (id, name) => setCharacterNames((previous) => ({
-    ...previous,
-    [id]: name.slice(0, 32),
-  }));
-  const commitCharacterName = (id, name, defaultName) => setCharacterNames((previous) => ({
-    ...previous,
-    [id]: name.trim().slice(0, 32) || defaultName,
-  }));
   const exitGame = () => {
     document.exitPointerLock?.();
     setScreen("title");
@@ -1040,14 +998,11 @@ function App() {
           <div class="roster-scroller">${roster.map((person, index) => html`<${CharacterCard}
             key=${person.id}
             character=${person}
-            defaultName=${baseRoster[index].name}
             face=${FIXED_FACES[person.id]}
             number=${index + 1}
             selected=${index === selected}
-            onSelect=${() => { setSelected(index); setRotation(0); }}
-            onNameChange=${(name) => updateCharacterName(person.id, name)}
-            onNameCommit=${(name) => commitCharacterName(person.id, name, baseRoster[index].name)} />`)}</div>
-          <div class="select-footer"><span>NAMES EDITABLE · FACES LOCKED</span><button class="button-primary compact" onClick=${enterGame}>DEPLOY ${selectedCharacter.name.split(" ")[0].toUpperCase()} <b>↗</b></button></div>
+            onSelect=${() => { setSelected(index); setRotation(0); }} />`)}</div>
+          <div class="select-footer"><span>NAMES SET · FACES LOCKED</span><button class="button-primary compact" onClick=${enterGame}>DEPLOY ${selectedCharacter.name.split(" ")[0].toUpperCase()} <b>↗</b></button></div>
         </section>` : null}
         ${screen === "credits" ? html`<div class="modal-scrim"><section class="info-modal"><button class="close-button" onClick=${() => setScreen("title")}>CLOSE <span>×</span></button><div class="eyebrow"><span></span> THE CREW</div><h2>BUILT FOR THE <em>FRONTIER.</em></h2><p>An original browser-game prototype. Handcrafted city blocks, custom squad designs, synthesized field audio, and a little stubborn optimism.</p><div class="credit-line"><span>SCOUT TEAM</span><b>${TEAM_NAMES.scouts.toUpperCase()}</b></div><div class="credit-line"><span>TITAN TEAM</span><b>${TEAM_NAMES.titans.toUpperCase()}</b></div><div class="credit-line"><span>TECH</span><b>REACT · THREE.JS · REACT THREE FIBER</b></div></section></div>` : null}
         ${settings ? html`<div class="modal-scrim"><section class="info-modal settings-modal"><button class="close-button" onClick=${() => setSettings(false)}>CLOSE <span>×</span></button><div class="eyebrow"><span></span> FIELD SETTINGS</div><h2>MAKE IT <em>YOURS.</em></h2><label class="volume-control">AMBIENT AUDIO <span>${volume}%</span><input type="range" min="0" max="100" value=${volume} onChange=${(event) => setVolume(Number(event.target.value))} /></label><p class="settings-note">MOUSE sensitivity can be adjusted with your browser zoom. Audio is synthesized locally.</p></section></div>` : null}
