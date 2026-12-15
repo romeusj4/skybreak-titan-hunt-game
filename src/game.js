@@ -24,7 +24,7 @@ const SCOUTS = [
 const TITANS = [
   { id: "sunbrand", name: "Ridgeback Brute", call: "THE WILDBACK", role: "Feral frontier titan", ability: "Rift Howl", color: "#b6a48e", dark: "#514842", stats: [3, 4, 3], bio: "A broad-backed frontier creature with a sweeping mane of dark stone ridges and a rattling ground pulse.", team: "titans", form: "beast" },
   { id: "dustmaw", name: "Dune Crawler", call: "THE DUNE CRAWLER", role: "Four-limbed siege beast", ability: "Rift Charge", color: "#c5ad82", dark: "#665440", stats: [4, 4, 2], bio: "A low-slung stoneback that barrels through barricades and pins down fast-moving squads.", team: "titans", form: "crawler" },
-  { id: "thornback", name: "Cinder Colossus", call: "THE EMBER COLOSSUS", role: "Steam-shrouded colossus", ability: "Cinderfall", color: "#dc8968", dark: "#552d2c", stats: [2, 5, 2], bio: "A towering heat-shrouded giant whose ember seams glow beneath dark, layered plates.", team: "titans", form: "colossus" },
+  { id: "thornback", name: "Colossal Cinder", call: "THE COLOSSAL EMBER", role: "Steam-shrouded colossus", ability: "Cinderfall", color: "#dc8968", dark: "#552d2c", stats: [2, 5, 2], bio: "A towering heat-shrouded giant whose ember seams glow beneath dark, layered plates.", team: "titans", form: "colossus" },
 ];
 
 const ROSTER = [...SCOUTS, ...TITANS];
