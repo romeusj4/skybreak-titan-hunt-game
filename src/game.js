@@ -29,6 +29,22 @@ const TITANS = [
 
 const ROSTER = [...SCOUTS, ...TITANS];
 const TEAM_NAMES = { scouts: "Scout Amazing Trio", titans: "Titan Terrible Trio" };
+const CHARACTER_NAMES_KEY = "skybreak-original-names-v2";
+
+function readCharacterNames() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CHARACTER_NAMES_KEY) || "{}");
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) return {};
+    return ROSTER.reduce((names, character) => {
+      const name = saved[character.id];
+      if (typeof name === "string" && name.trim()) names[character.id] = name.trim().slice(0, 32);
+      return names;
+    }, {});
+  } catch (error) {
+    console.warn("Could not read saved character names.", error);
+    return {};
+  }
+}
 
 const BLOCKS = (() => {
   const blocks = [];
@@ -842,10 +858,17 @@ function useAmbientMusic(enabled, volume) {
   }, [enabled, volume]);
 }
 
-function CharacterCard({ character, face, number, selected, onSelect }) {
+function CharacterCard({ character, defaultName, face, number, selected, onSelect, onNameChange, onNameCommit }) {
   return html`<article class=${`roster-card ${selected ? "is-selected" : ""}`} onClick=${onSelect}>
     <div class="card-topline"><span>${TEAM_NAMES[character.team].toUpperCase()}</span><span>${String(number).padStart(2, "0")}</span></div>
-    <h3>${character.name}</h3>
+    <input
+      class="character-name-input"
+      type="text"
+      value=${character.name}
+      maxLength=${32}
+      aria-label=${`Edit ${defaultName}'s character name`}
+      onChange=${(event) => onNameChange(event.currentTarget.value)}
+      onBlur=${(event) => onNameCommit(event.currentTarget.value)} />
     <p class="card-call">${character.call}</p>
     <div class="card-role">${character.role}</div>
     <div class="face-preview"><img class="face-current-thumb" src=${`./${face}`} alt="" /></div>
@@ -901,6 +924,7 @@ function App() {
   const [screen, setScreen] = useState("title");
   const [team, setTeam] = useState("scouts");
   const [selected, setSelected] = useState(0);
+  const [characterNames, setCharacterNames] = useState(readCharacterNames);
   const [rotation, setRotation] = useState(0);
   const [dragging, setDragging] = useState(false);
   const dragStart = useRef(null);
@@ -909,12 +933,23 @@ function App() {
   const [music, setMusic] = useState(false);
   const [settings, setSettings] = useState(false);
   const [volume, setVolume] = useState(50);
-  const roster = team === "scouts" ? SCOUTS : TITANS;
+  const baseRoster = team === "scouts" ? SCOUTS : TITANS;
+  const roster = baseRoster.map((character) => ({
+    ...character,
+    name: characterNames[character.id] ?? character.name,
+  }));
   const selectedBaseCharacter = roster[selected] || roster[0];
   const selectedCharacter = selectedBaseCharacter;
   const selectedFace = FIXED_FACES[selectedBaseCharacter.id];
   useAmbientMusic(music, volume);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(CHARACTER_NAMES_KEY, JSON.stringify(characterNames));
+    } catch (error) {
+      console.warn("Could not save character names on this device.", error);
+    }
+  }, [characterNames]);
   useEffect(() => {
     if (screen !== "select" || dragging) return undefined;
     const frame = window.setInterval(() => setRotation((value) => value + 0.002), 32);
@@ -943,6 +978,14 @@ function App() {
     setHud({ health: maxHealth, maxHealth, healthPercent: 100, stamina: 100, kills: 0, ability: 0, pulse: 0 });
     setScreen("game");
   };
+  const updateCharacterName = (id, name) => setCharacterNames((previous) => ({
+    ...previous,
+    [id]: name.slice(0, 32),
+  }));
+  const commitCharacterName = (id, name, defaultName) => setCharacterNames((previous) => ({
+    ...previous,
+    [id]: name.trim().slice(0, 32) || defaultName,
+  }));
   const exitGame = () => {
     document.exitPointerLock?.();
     setScreen("title");
@@ -994,8 +1037,17 @@ function App() {
             <span class="rotate-icon">⟳</span> DRAG TO INSPECT <span class="hint-divider">/</span> ${selectedCharacter.call}
           </div>
           <div class="character-detail"><span>0${selected + 1} / 03</span><h3>${selectedCharacter.name}</h3><p>${selectedCharacter.bio}</p><div class="ability-pill"><i></i> SIGNATURE MOVE · ${selectedCharacter.ability.toUpperCase()}</div></div>
-          <div class="roster-scroller">${roster.map((person, index) => html`<${CharacterCard} key=${person.id} character=${person} face=${FIXED_FACES[person.id]} number=${index + 1} selected=${index === selected} onSelect=${() => { setSelected(index); setRotation(0); }} />`)}</div>
-          <div class="select-footer"><span>FIXED ROSTER · FACES LOCKED</span><button class="button-primary compact" onClick=${enterGame}>DEPLOY ${selectedCharacter.name.split(" ")[0].toUpperCase()} <b>↗</b></button></div>
+          <div class="roster-scroller">${roster.map((person, index) => html`<${CharacterCard}
+            key=${person.id}
+            character=${person}
+            defaultName=${baseRoster[index].name}
+            face=${FIXED_FACES[person.id]}
+            number=${index + 1}
+            selected=${index === selected}
+            onSelect=${() => { setSelected(index); setRotation(0); }}
+            onNameChange=${(name) => updateCharacterName(person.id, name)}
+            onNameCommit=${(name) => commitCharacterName(person.id, name, baseRoster[index].name)} />`)}</div>
+          <div class="select-footer"><span>NAMES EDITABLE · FACES LOCKED</span><button class="button-primary compact" onClick=${enterGame}>DEPLOY ${selectedCharacter.name.split(" ")[0].toUpperCase()} <b>↗</b></button></div>
         </section>` : null}
         ${screen === "credits" ? html`<div class="modal-scrim"><section class="info-modal"><button class="close-button" onClick=${() => setScreen("title")}>CLOSE <span>×</span></button><div class="eyebrow"><span></span> THE CREW</div><h2>BUILT FOR THE <em>FRONTIER.</em></h2><p>An original browser-game prototype. Handcrafted city blocks, custom squad designs, synthesized field audio, and a little stubborn optimism.</p><div class="credit-line"><span>SCOUT TEAM</span><b>${TEAM_NAMES.scouts.toUpperCase()}</b></div><div class="credit-line"><span>TITAN TEAM</span><b>${TEAM_NAMES.titans.toUpperCase()}</b></div><div class="credit-line"><span>TECH</span><b>REACT · THREE.JS · REACT THREE FIBER</b></div></section></div>` : null}
         ${settings ? html`<div class="modal-scrim"><section class="info-modal settings-modal"><button class="close-button" onClick=${() => setSettings(false)}>CLOSE <span>×</span></button><div class="eyebrow"><span></span> FIELD SETTINGS</div><h2>MAKE IT <em>YOURS.</em></h2><label class="volume-control">AMBIENT AUDIO <span>${volume}%</span><input type="range" min="0" max="100" value=${volume} onChange=${(event) => setVolume(Number(event.target.value))} /></label><p class="settings-note">MOUSE sensitivity can be adjusted with your browser zoom. Audio is synthesized locally.</p></section></div>` : null}
