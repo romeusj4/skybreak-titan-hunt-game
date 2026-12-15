@@ -7,7 +7,7 @@
     <meta name="robots" content="noindex, nofollow" />
     <title>SKYBREAK: TITAN HUNT</title>
     <link rel="preconnect" href="https://esm.sh" />
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles.css?v=roster-fixed-20261215" />
     <script type="importmap">
       {
         "imports": {
@@ -31,7 +31,7 @@
       </div>
     </div>
     <script type="module">
-      import("./src/game.js").catch((error) => {
+      import("./src/game.js?v=roster-fixed-20261215").catch((error) => {
         const root = document.getElementById("root");
         root.innerHTML = '<div class="scene-error"><strong>THE FRONTIER COULD NOT LOAD</strong><span>Check your internet connection and reload to fetch the game engine.</span><button onclick="location.reload()">RELOAD GAME</button></div>';
         console.error("SKYBREAK failed to initialize.", error);
